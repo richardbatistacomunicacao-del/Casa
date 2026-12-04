@@ -106,3 +106,39 @@ d.ellipse([cx-R,cy-R,cx+R,cy+R],fill=MAG,outline=WHITE,width=7)
 for txt,ff,dy in [("QUEEN",mont(34,"Black"),-88),("R$",mont(38,"Black"),-46),("57,62",anton(100),-8)]:
     l,t,r,b=d.textbbox((0,0),txt,font=ff); d.text((cx-(r-l)/2-l,cy+dy-t),txt,font=ff,fill=WHITE)
 im.convert("RGB").save(f"{OUT}/capa-video-2-colcha-illusion-quadrada.jpg",quality=93)
+
+# ================= versões 4:5 1080x1350 (feed) =================
+# capa 1 4:5: ela + sino à esquerda, texto em coluna à direita
+im=base(f1).crop((0,0,1080,1350))
+g=Image.new("RGBA",im.size,(0,0,0,0)); dg=ImageDraw.Draw(g)
+for x in range(400,1080): dg.line([(x,0),(x,1350)],fill=(10,12,30,int(225*min(1,(x-400)/260))))
+for y_ in range(1000,1350): dg.line([(0,y_),(400,y_)],fill=(10,12,30,int(200*(y_-1000)/350)))
+ga=g.getchannel("A"); top=Image.new("L",(1,1350)); [top.putpixel((0,i),0 if i<150 else min(255,int((i-150)*255/90))) for i in range(1350)]
+ga=Image.composite(ga,Image.new("L",ga.size,0),top.resize(ga.size)); g.putalpha(ga)
+im=Image.alpha_composite(im,g)
+CX=790
+y=pc(im,CX,300,"OLHA O SININHO!!",mont(40,"Black"),YEL,NAVY)
+y=tc(im,CX,y+24,"VEM LIVE E PROMO",mont(34,"Black"),WHITE)
+y=tc(im,CX,y+10,"POR AÍ!",mont(34,"Black"),WHITE)
+y=tc(im,CX,y+50,"LIVE DE",anton(140),WHITE)
+y=tc(im,CX,y+28,"INVERNO",anton(170),MAG,stroke=5,sc=WHITE)
+y=pc(im,CX,y+50,"09/12 · MEIO-DIA",mont(48,"Black"),NAVY,WHITE)
+y=tc(im,CX,y+34,"AO VIVO NO",mont(32,"Bold"),WHITE)
+tc(im,CX,y+12,"TIKTOK + INSTAGRAM",mont(32,"Bold"),WHITE)
+im.convert("RGB").save(f"{OUT}/capa-video-1-live-inverno-4x5.jpg",quality=93)
+# capa 2 4:5
+im=base(f2).crop((0,60,1080,1410)); im=grad(im,0,220,130,0); im=grad(im,640,1350,0,225)
+y=pill(im,740,"OLHA O SININHO!!",mont(46,"Black"),YEL,NAVY,padx=36,pady=18)
+im=text_c(im,y+16,"VEM LIVE E PROMO POR AÍ!",mont(40,"Black"),WHITE); y+=72
+f=anton(132); im=text_c(im,y+10,"COLCHA ILLUSION",f,WHITE)
+d=ImageDraw.Draw(im); w1=d.textlength("COLCHA ",font=f); wt=d.textlength("COLCHA ILLUSION",font=f)
+d.text(((1080-wt)/2+w1,y+10),"ILLUSION",font=f,fill=WHITE,stroke_width=5,stroke_fill=MAG)
+im=text_c(im,y+200,"DESENHO 3D",mont(38,"Black"),YEL)
+pill(im,y+270,"PROMOÇÃO ATÉ 11/12",mont(52,"Black"),NAVY,WHITE,padx=38,pady=18)
+cx,cy,R=860,430,160
+sh=Image.new("RGBA",im.size,(0,0,0,0)); ImageDraw.Draw(sh).ellipse([cx-R+8,cy-R+12,cx+R+8,cy+R+12],fill=(0,0,0,150))
+im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12))); d=ImageDraw.Draw(im)
+d.ellipse([cx-R,cy-R,cx+R,cy+R],fill=MAG,outline=WHITE,width=7)
+for txt,ff,dy in [("QUEEN",mont(38,"Black"),-98),("R$",mont(42,"Black"),-50),("57,62",anton(110),-8)]:
+    l,t,r,b=d.textbbox((0,0),txt,font=ff); d.text((cx-(r-l)/2-l,cy+dy-t),txt,font=ff,fill=WHITE)
+im.convert("RGB").save(f"{OUT}/capa-video-2-colcha-illusion-4x5.jpg",quality=93)
