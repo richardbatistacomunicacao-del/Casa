@@ -36,6 +36,20 @@ for b in range(0,play_steps,16):
     for s in range(0,16,2): put(H,b+s)
 drum=drum[:N]; mix=voc*1.0+drum[:,None]*0.55
 mix/=max(1e-6,np.abs(mix).max()/0.89)
+# bed: beat continues under the start of the main video (4 bars, fade out on the last 2)
+if len(sys.argv)>4:
+    BARS=4; NB=int(round(BARS*16*STEP*SR)); bed=np.zeros(NB+SR,np.float32)
+    def putb(x,step,g=1):
+        st=int(round(step*STEP*SR)); bed[st:st+len(x)]+=x*g
+    for b in range(0,BARS*16,16):
+        for s_ in [0,3,6,10]: putb(K,b+s_,0.9)
+        for s_ in [4,12]: putb(S,b+s_,0.55)
+        for s_ in [7,9,14,15]: putb(T,b+s_,0.35)
+        for s_ in range(0,16,2): putb(H,b+s_)
+    bed=bed[:NB]; bed/=np.abs(bed).max(); bed*=0.30  # ~-10 dBFS peak, under the voice
+    fl=NB//2; bed[-fl:]*=np.linspace(1,0,fl)**1.5
+    ob=wave.open(sys.argv[4],'wb'); ob.setnchannels(2); ob.setsampwidth(2); ob.setframerate(SR)
+    ob.writeframes((np.repeat(bed[:,None],2,1)*32767).astype(np.int16).tobytes()); ob.close()
 o=wave.open(out_wav,'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR)
 o.writeframes((mix*32767).astype(np.int16).tobytes()); o.close()
 # video filter
