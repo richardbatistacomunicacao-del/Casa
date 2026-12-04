@@ -56,3 +56,46 @@ for txt,f,dy in [("QUEEN",mont(40,"Black"),-105),("R$",mont(46,"Black"),-55),("5
 d.text((cx-(d.textlength("",font=f))/2,cy),"",font=f)
 y2=pill(im,y+475,"PROMOÇÃO ATÉ 11/12",mont(56,"Black"),NAVY,WHITE)
 im.convert("RGB").save(f"{OUT}/capa-video-2-colcha-illusion.jpg",quality=93)
+
+# ================= versões quadradas 1080x1080 (feed) =================
+def sq(p,y0):
+    im=Image.open(p).convert("RGB").crop((0,y0,1080,y0+1080))
+    im=ImageEnhance.Contrast(im).enhance(1.08); im=ImageEnhance.Color(im).enhance(1.12); return im.convert("RGBA")
+# capa 1 quadrada: ela + sino à esquerda, texto em coluna à direita
+im=sq(f1,40)
+g=Image.new("RGBA",im.size,(0,0,0,0)); dg=ImageDraw.Draw(g)
+for x in range(420,1080): dg.line([(x,0),(x,1080)],fill=(10,12,30,int(225*min(1,(x-420)/260))))
+# topo sem sombra para manter o logo CAMESA visível
+ga=g.getchannel("A"); fade=Image.linear_gradient("L").resize((1080,1080)).point(lambda v: 255 if v>45 else int(v*255/45))
+ga=Image.composite(ga,Image.new("L",ga.size,0),Image.eval(fade,lambda v:v)); g.putalpha(ga)
+im=Image.alpha_composite(im,g)
+def tc(im,cx,y,txt,font,fill,stroke=0,sc=(0,0,0)):
+    d=ImageDraw.Draw(im); l,t,r,b=d.textbbox((0,0),txt,font=font,stroke_width=stroke); x=cx-(r-l)/2-l
+    sh=Image.new("RGBA",im.size,(0,0,0,0)); ImageDraw.Draw(sh).text((x+5,y+7-t),txt,font=font,fill=(0,0,0,170))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)))
+    ImageDraw.Draw(im).text((x,y-t),txt,font=font,fill=fill,stroke_width=stroke,stroke_fill=sc); return y+(b-t)
+def pc(im,cx,y,txt,font,bg,fg,padx=30,pady=14):
+    d=ImageDraw.Draw(im); l,t,r,b=d.textbbox((0,0),txt,font=font); w,h=r-l,b-t; box=[cx-w/2-padx,y,cx+w/2+padx,y+h+2*pady]
+    d.rounded_rectangle(box,(h+2*pady)//2,fill=bg); d.text((cx-w/2-l,y+pady-t),txt,font=font,fill=fg); return box[3]
+CX=800
+y=pc(im,CX,250,"OLHA O SININHO!",mont(34,"Black"),YEL,NAVY)
+y=tc(im,CX,y+40,"LIVE DE",anton(120),WHITE)
+y=tc(im,CX,y+25,"INVERNO",anton(150),MAG,stroke=4,sc=WHITE)
+y=pc(im,CX,y+40,"09/12 · MEIO-DIA",mont(44,"Black"),NAVY,WHITE)
+y=tc(im,CX,y+30,"AO VIVO NO",mont(28,"Bold"),WHITE)
+tc(im,CX,y+12,"TIKTOK + INSTAGRAM",mont(28,"Bold"),WHITE)
+im.convert("RGB").save(f"{OUT}/capa-video-1-live-inverno-quadrada.jpg",quality=93)
+# capa 2 quadrada
+im=sq(f2,70); im=grad(im,0,200,120,0); im=grad(im,500,1080,0,215)
+y=pill(im,600,"DESENHO 3D",mont(40,"Black"),YEL,NAVY,padx=34,pady=16)
+im=text_c(im,y+5,"COLCHA ILLUSION",anton(128),WHITE)
+d=ImageDraw.Draw(im); f=anton(128); w1=d.textlength("COLCHA ",font=f); wt=d.textlength("COLCHA ILLUSION",font=f)
+d.text(((1080-wt)/2+w1,y+5),"ILLUSION",font=f,fill=WHITE,stroke_width=5,stroke_fill=MAG)
+pill(im,y+200,"PROMOÇÃO ATÉ 11/12",mont(48,"Black"),NAVY,WHITE,padx=36,pady=16)
+cx,cy,R=880,330,145
+sh=Image.new("RGBA",im.size,(0,0,0,0)); ImageDraw.Draw(sh).ellipse([cx-R+8,cy-R+12,cx+R+8,cy+R+12],fill=(0,0,0,150))
+im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12))); d=ImageDraw.Draw(im)
+d.ellipse([cx-R,cy-R,cx+R,cy+R],fill=MAG,outline=WHITE,width=7)
+for txt,ff,dy in [("QUEEN",mont(34,"Black"),-88),("R$",mont(38,"Black"),-46),("57,62",anton(100),-8)]:
+    l,t,r,b=d.textbbox((0,0),txt,font=ff); d.text((cx-(r-l)/2-l,cy+dy-t),txt,font=ff,fill=WHITE)
+im.convert("RGB").save(f"{OUT}/capa-video-2-colcha-illusion-quadrada.jpg",quality=93)
