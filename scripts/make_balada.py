@@ -1,6 +1,8 @@
-"""Gancho do sino (picotado) + batidão de balada (house 128 BPM) para fundo.
+"""(PSY=1 no ambiente aplica filtro psicodélico na abertura)
+Gancho do sino (picotado) + batidão de balada (house 128 BPM) para fundo.
 uso: python3 make_balada.py src_intro.wav intro.wav intro.filter bed.wav bed_seconds"""
-import numpy as np, wave, sys
+import numpy as np, wave, sys, os
+PSY=os.environ.get('PSY')=='1'
 SR=48000; BPM=128; STEP=60/BPM/4
 src_wav,out_wav,out_filter,bed_wav,bed_sec=sys.argv[1:6]; bed_sec=float(bed_sec)
 w=wave.open(src_wav); a=np.frombuffer(w.readframes(w.getnframes()),np.int16).reshape(-1,2).astype(np.float32)/32768
@@ -74,8 +76,11 @@ for i,(s0,n,z) in enumerate(SL):
        if i==len(SL)-1 else f"[0:v]trim=start={s0}:duration={dd},setpts=PTS-STARTPTS")
     sw,sh=int(W*z)//2*2,int(H*z)//2*2
     v+=f",scale={sw}:{sh},crop={W}:{H}:{(sw-W)//2}:{int((sh-H)*0.35)},fps=30,trim=duration={dd},setsar=1"
+    if PSY:  # separação RGB que cresce com o zoom
+        sh_=int(6+(z-1)*40); v+=f",rgbashift=rh=-{sh_}:bh={sh_}:gv={sh_//2}"
     if t%16==0: v+=",fade=in:st=0:d=0.12:color=white"
     if i==len(SL)-1: v+=",hue=s=0"
     parts.append(v+f"[v{i}]"); t+=n
-open(out_filter,'w').write(";\n".join(parts)+";\n"+"".join(f"[v{i}]" for i in range(len(SL)))+f"concat=n={len(SL)}:v=1:a=0[iv]")
+open(out_filter,'w').write(";\n".join(parts)+";\n"+"".join(f"[v{i}]" for i in range(len(SL)))+f"concat=n={len(SL)}:v=1:a=0"
+    +(f",hue=H=2*PI*t*{BPM/60/2}:s=1.9,lagfun=decay=0.82,eq=contrast=1.15,vignette=PI/5" if PSY else "")+"[iv]")
 print("intro", N/SR)
