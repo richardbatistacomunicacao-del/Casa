@@ -1,0 +1,58 @@
+"""Gera capas 1080x1920 dos vídeos. uso: python3 make_capas.py frame1.png frame2.png pasta_fontes pasta_saida"""
+import sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
+f1,f2,FD,OUT=sys.argv[1:5]
+NAVY=(24,52,128); MAG=(229,25,126); WHITE=(255,255,255); YEL=(255,214,0)
+def anton(s): return ImageFont.truetype(f"{FD}/Anton-Regular.ttf.ttf",s)
+def mont(s,w="ExtraBold"):
+    f=ImageFont.truetype(f"{FD}/Montserrat.ttf",s); f.set_variation_by_name(w); return f
+def base(p,band=(1280,1410)):
+    im=Image.open(p).convert("RGB")
+    # apaga a legenda queimada no vídeo (faixa ~y1340): desfoque forte só nessa faixa
+    y0,y1=band; reg=im.crop((0,y0-40,im.width,y1+40)).filter(ImageFilter.GaussianBlur(28))
+    for _ in range(2): reg=reg.filter(ImageFilter.GaussianBlur(28))
+    m=Image.new("L",reg.size,0); ImageDraw.Draw(m).rectangle([0,30,reg.width,reg.height-30],fill=255)
+    im.paste(reg,(0,y0-40),m.filter(ImageFilter.GaussianBlur(12)))
+    im=ImageEnhance.Contrast(im).enhance(1.08); im=ImageEnhance.Color(im).enhance(1.12)
+    return im.convert("RGBA")
+def grad(im,y0,y1,a0,a1):
+    g=Image.new("RGBA",im.size,(0,0,0,0)); d=ImageDraw.Draw(g)
+    for y in range(y0,y1): d.line([(0,y),(im.width,y)],fill=(10,12,30,int(a0+(a1-a0)*(y-y0)/(y1-y0))))
+    return Image.alpha_composite(im,g)
+def text_c(im,y,txt,font,fill,shadow=True,stroke=0,sc=(0,0,0)):
+    d=ImageDraw.Draw(im); w=d.textlength(txt,font=font); x=(im.width-w)/2
+    if shadow:
+        sh=Image.new("RGBA",im.size,(0,0,0,0)); ImageDraw.Draw(sh).text((x+6,y+8),txt,font=font,fill=(0,0,0,170))
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+    ImageDraw.Draw(im).text((x,y),txt,font=font,fill=fill,stroke_width=stroke,stroke_fill=sc)
+    return im
+def pill(im,y,txt,font,bg,fg,padx=42,pady=22,r=None):
+    d=ImageDraw.Draw(im); l,t,rr,b=d.textbbox((0,0),txt,font=font); w,h=rr-l,b-t
+    x=(im.width-w)/2; box=[x-padx,y,x+w+padx,y+h+2*pady]
+    sh=Image.new("RGBA",im.size,(0,0,0,0)); ImageDraw.Draw(sh).rounded_rectangle([box[0]+6,box[1]+10,box[2]+6,box[3]+10],r or (h+2*pady)//2,fill=(0,0,0,140))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    d=ImageDraw.Draw(im); d.rounded_rectangle(box,r or (h+2*pady)//2,fill=bg); d.text((x-l,y+pady-t),txt,font=font,fill=fg)
+    return box[3]
+# ---------- capa 1: Live de inverno
+im=base(f1); im=grad(im,820,1920,0,235)
+y=pill(im,1000,"OLHA O SININHO!",mont(54,"Black"),YEL,NAVY)
+im=text_c(im,y+20,"LIVE DE",anton(150),WHITE)
+im=text_c(im,y+190,"INVERNO",anton(250),MAG,stroke=6,sc=WHITE)
+y=pill(im,y+505,"09/12 · AO MEIO-DIA",mont(66,"Black"),NAVY,WHITE)
+im=text_c(im,y+30,"AO VIVO NO TIKTOK + INSTAGRAM",mont(38,"Bold"),WHITE)
+im.convert("RGB").save(f"{OUT}/capa-video-1-live-inverno.jpg",quality=93)
+# ---------- capa 2: Colcha Illusion
+im=base(f2); im=grad(im,0,330,150,0); im=grad(im,1000,1920,0,215)
+y=pill(im,1060,"DESENHO 3D",mont(50,"Black"),YEL,NAVY)
+im=text_c(im,y+10,"COLCHA",anton(170),WHITE)
+im=text_c(im,y+210,"ILLUSION",anton(210),WHITE,stroke=6,sc=MAG)
+# selo de preço
+d=ImageDraw.Draw(im); cx,cy,R=820,880,175
+sh=Image.new("RGBA",im.size,(0,0,0,0)); ImageDraw.Draw(sh).ellipse([cx-R+8,cy-R+12,cx+R+8,cy+R+12],fill=(0,0,0,150))
+im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12))); d=ImageDraw.Draw(im)
+d.ellipse([cx-R,cy-R,cx+R,cy+R],fill=MAG,outline=WHITE,width=8)
+for txt,f,dy in [("QUEEN",mont(40,"Black"),-105),("R$",mont(46,"Black"),-55),("57,62",anton(120),-10)]:
+    l,t,r,b=d.textbbox((0,0),txt,font=f); d.text((cx-(r-l)/2-l,cy+dy-t),txt,font=f,fill=WHITE)
+d.text((cx-(d.textlength("",font=f))/2,cy),"",font=f)
+y2=pill(im,y+475,"PROMOÇÃO ATÉ 11/12",mont(56,"Black"),NAVY,WHITE)
+im.convert("RGB").save(f"{OUT}/capa-video-2-colcha-illusion.jpg",quality=93)
