@@ -34,26 +34,29 @@ def pill(im,y,txt,font,bg,fg,padx=42,pady=22,r=None):
     d=ImageDraw.Draw(im); d.rounded_rectangle(box,r or (h+2*pady)//2,fill=bg); d.text((x-l,y+pady-t),txt,font=font,fill=fg)
     return box[3]
 # ---------- capa 1: Live de inverno
-im=base(f1); im=grad(im,820,1920,0,235)
-y=pill(im,1000,"OLHA O SININHO!",mont(54,"Black"),YEL,NAVY)
+im=base(f1); im=grad(im,740,1920,0,235)
+y=pill(im,880,"OLHA O SININHO!!",mont(58,"Black"),YEL,NAVY)
+im=text_c(im,y+18,"VEM LIVE E PROMO POR AÍ!",mont(46,"Black"),WHITE); y+=80
 im=text_c(im,y+20,"LIVE DE",anton(150),WHITE)
 im=text_c(im,y+190,"INVERNO",anton(250),MAG,stroke=6,sc=WHITE)
 y=pill(im,y+505,"09/12 · AO MEIO-DIA",mont(66,"Black"),NAVY,WHITE)
 im=text_c(im,y+30,"AO VIVO NO TIKTOK + INSTAGRAM",mont(38,"Bold"),WHITE)
 im.convert("RGB").save(f"{OUT}/capa-video-1-live-inverno.jpg",quality=93)
 # ---------- capa 2: Colcha Illusion
-im=base(f2); im=grad(im,0,330,150,0); im=grad(im,1000,1920,0,215)
-y=pill(im,1060,"DESENHO 3D",mont(50,"Black"),YEL,NAVY)
+im=base(f2); im=grad(im,0,330,150,0); im=grad(im,880,1920,0,225)
+y=pill(im,960,"OLHA O SININHO!!",mont(58,"Black"),YEL,NAVY)
+im=text_c(im,y+18,"VEM LIVE E PROMO POR AÍ!",mont(46,"Black"),WHITE); y+=80
 im=text_c(im,y+10,"COLCHA",anton(170),WHITE)
 im=text_c(im,y+210,"ILLUSION",anton(210),WHITE,stroke=6,sc=MAG)
 # selo de preço
-d=ImageDraw.Draw(im); cx,cy,R=820,880,175
+d=ImageDraw.Draw(im); cx,cy,R=830,690,165
 sh=Image.new("RGBA",im.size,(0,0,0,0)); ImageDraw.Draw(sh).ellipse([cx-R+8,cy-R+12,cx+R+8,cy+R+12],fill=(0,0,0,150))
 im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12))); d=ImageDraw.Draw(im)
 d.ellipse([cx-R,cy-R,cx+R,cy+R],fill=MAG,outline=WHITE,width=8)
 for txt,f,dy in [("QUEEN",mont(40,"Black"),-105),("R$",mont(46,"Black"),-55),("57,62",anton(120),-10)]:
     l,t,r,b=d.textbbox((0,0),txt,font=f); d.text((cx-(r-l)/2-l,cy+dy-t),txt,font=f,fill=WHITE)
 d.text((cx-(d.textlength("",font=f))/2,cy),"",font=f)
+im=text_c(im,y+480,"DESENHO 3D",mont(44,"Black"),YEL); y+=80
 y2=pill(im,y+475,"PROMOÇÃO ATÉ 11/12",mont(56,"Black"),NAVY,WHITE)
 im.convert("RGB").save(f"{OUT}/capa-video-2-colcha-illusion.jpg",quality=93)
 
@@ -78,8 +81,10 @@ def pc(im,cx,y,txt,font,bg,fg,padx=30,pady=14):
     d=ImageDraw.Draw(im); l,t,r,b=d.textbbox((0,0),txt,font=font); w,h=r-l,b-t; box=[cx-w/2-padx,y,cx+w/2+padx,y+h+2*pady]
     d.rounded_rectangle(box,(h+2*pady)//2,fill=bg); d.text((cx-w/2-l,y+pady-t),txt,font=font,fill=fg); return box[3]
 CX=800
-y=pc(im,CX,250,"OLHA O SININHO!",mont(34,"Black"),YEL,NAVY)
-y=tc(im,CX,y+40,"LIVE DE",anton(120),WHITE)
+y=pc(im,CX,215,"OLHA O SININHO!!",mont(36,"Black"),YEL,NAVY)
+y=tc(im,CX,y+20,"VEM LIVE E PROMO",mont(30,"Black"),WHITE)
+y=tc(im,CX,y+8,"POR AÍ!",mont(30,"Black"),WHITE)
+y=tc(im,CX,y+30,"LIVE DE",anton(120),WHITE)
 y=tc(im,CX,y+25,"INVERNO",anton(150),MAG,stroke=4,sc=WHITE)
 y=pc(im,CX,y+40,"09/12 · MEIO-DIA",mont(44,"Black"),NAVY,WHITE)
 y=tc(im,CX,y+30,"AO VIVO NO",mont(28,"Bold"),WHITE)
@@ -87,11 +92,13 @@ tc(im,CX,y+12,"TIKTOK + INSTAGRAM",mont(28,"Bold"),WHITE)
 im.convert("RGB").save(f"{OUT}/capa-video-1-live-inverno-quadrada.jpg",quality=93)
 # capa 2 quadrada
 im=sq(f2,70); im=grad(im,0,200,120,0); im=grad(im,500,1080,0,215)
-y=pill(im,600,"DESENHO 3D",mont(40,"Black"),YEL,NAVY,padx=34,pady=16)
+y=pill(im,520,"OLHA O SININHO!!",mont(42,"Black"),YEL,NAVY,padx=34,pady=16)
+im=text_c(im,y+14,"VEM LIVE E PROMO POR AÍ!",mont(36,"Black"),WHITE); y+=65
 im=text_c(im,y+5,"COLCHA ILLUSION",anton(128),WHITE)
 d=ImageDraw.Draw(im); f=anton(128); w1=d.textlength("COLCHA ",font=f); wt=d.textlength("COLCHA ILLUSION",font=f)
 d.text(((1080-wt)/2+w1,y+5),"ILLUSION",font=f,fill=WHITE,stroke_width=5,stroke_fill=MAG)
-pill(im,y+200,"PROMOÇÃO ATÉ 11/12",mont(48,"Black"),NAVY,WHITE,padx=36,pady=16)
+im=text_c(im,y+170,"DESENHO 3D",mont(34,"Black"),YEL); y+=50
+pill(im,y+195,"PROMOÇÃO ATÉ 11/12",mont(48,"Black"),NAVY,WHITE,padx=36,pady=16)
 cx,cy,R=880,330,145
 sh=Image.new("RGBA",im.size,(0,0,0,0)); ImageDraw.Draw(sh).ellipse([cx-R+8,cy-R+12,cx+R+8,cy+R+12],fill=(0,0,0,150))
 im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12))); d=ImageDraw.Draw(im)
